@@ -13,7 +13,8 @@ class SalesRevenue extends Model
 
     /**
      * Only the fields that the user types. The computed VAT values,
-     * branch_id, created_by and updated_by are set by the server.
+     * branch_id, invoice_scan_id, entry_source, created_by and updated_by
+     * are set by the server.
      *
      * @var list<string>
      */
@@ -52,6 +53,12 @@ class SalesRevenue extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /** @return BelongsTo<InvoiceScan, $this> */
+    public function scan(): BelongsTo
+    {
+        return $this->belongsTo(InvoiceScan::class, 'invoice_scan_id');
     }
 
     /** @return BelongsTo<User, $this> */

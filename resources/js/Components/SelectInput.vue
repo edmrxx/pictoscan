@@ -13,6 +13,8 @@ defineProps({
     options: { type: Array, required: true },
     placeholder: { type: String, default: '' },
     invalid: { type: Boolean, default: false },
+    // Light orange border: the value needs the user's check.
+    warn: { type: Boolean, default: false },
 });
 </script>
 
@@ -28,7 +30,9 @@ defineProps({
                 'focus:ring-4 focus:outline-none',
                 invalid
                     ? 'border-danger focus:border-danger focus:ring-danger/15'
-                    : 'border-input-border focus:border-link focus:ring-link/15',
+                    : warn
+                      ? 'border-orange-300 bg-orange-50/40 focus:border-orange-400 focus:ring-orange-200/60'
+                      : 'border-input-border focus:border-link focus:ring-link/15',
                 model === null || model === '' ? 'text-slate-400' : '',
             ]"
             v-bind="$attrs"

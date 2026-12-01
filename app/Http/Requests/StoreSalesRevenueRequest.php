@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Branch;
+use App\Models\InvoiceScan;
 use App\Services\VatCalculator;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -52,7 +54,31 @@ class StoreSalesRevenueRequest extends FormRequest
             'gross_amount' => ['required', 'regex:'.self::MONEY_REGEX],
             'discount' => ['required', 'regex:'.self::MONEY_REGEX],
             'vat_rate' => ['required', 'integer', Rule::in(array_keys(config('sales_revenue.vat_rates')))],
+            'invoice_scan_id' => ['nullable', 'integer', $this->scanRule()],
         ];
+    }
+
+    /**
+     * The scan must exist, belong to this user and this branch, be "done",
+     * and not be linked to another record.
+     */
+    protected function scanRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            /** @var Branch $branch */
+            $branch = $this->route('branch');
+            $scan = InvoiceScan::find($value);
+
+            $ok = $scan
+                && $scan->user_id === $this->user()->id
+                && $scan->branch_id === $branch->id
+                && $scan->status === InvoiceScan::STATUS_DONE
+                && ! $scan->isLinked();
+
+            if (! $ok) {
+                $fail('This invoice photo cannot be used. Please scan the invoice again.');
+            }
+        };
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Http\Controllers\BranchController;
 use App\Http\Controllers\BusinessAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceScanController;
 use App\Http\Controllers\SalesRevenueController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,15 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::scopeBindings()->group(function () {
         Route::resource('branches.sales-revenue', SalesRevenueController::class);
     });
+
+    // AI invoice scan (JSON). The scan never saves a sales revenue record.
+    Route::post('branches/{branch}/sales-revenue/scan', [InvoiceScanController::class, 'store'])
+        ->middleware('throttle:invoice-scan')
+        ->name('branches.sales-revenue.scan');
+    Route::get('invoice-scans/{invoiceScan}/image', [InvoiceScanController::class, 'image'])
+        ->name('invoice-scans.image');
+    Route::delete('invoice-scans/{invoiceScan}', [InvoiceScanController::class, 'destroy'])
+        ->name('invoice-scans.destroy');
 
     // "Add Customer" modal (JSON)
     Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');

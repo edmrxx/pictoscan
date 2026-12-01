@@ -5,6 +5,7 @@ import { ArrowLeft, DollarSign, SquarePen } from 'lucide-vue-next';
 import Badge from '@/Components/Badge.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import FormField from '@/Components/FormField.vue';
+import InvoicePhoto from '@/Components/InvoiceScan/InvoicePhoto.vue';
 import LinkButton from '@/Components/LinkButton.vue';
 import PageCard from '@/Components/PageCard.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -14,6 +15,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 const props = defineProps({
     branch: { type: Object, required: true },
     record: { type: Object, required: true },
+    scan: { type: Object, default: null }, // invoice photo, when the record came from a scan
 });
 
 const account = computed(() => props.branch.business_account);
@@ -42,8 +44,12 @@ const fields = computed(() => [
 
     <Breadcrumbs :items="branchTrail(branch, [{ label: `Invoice ${record.invoice_no}` }])" />
 
-    <div class="max-w-3xl">
-        <PageCard title="View Sales Revenue" :subtitle="`Invoice ${record.invoice_no}`" :icon="DollarSign">
+    <div :class="scan ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,48rem)_minmax(18rem,1fr)]' : 'max-w-3xl'">
+        <aside v-if="scan" class="lg:sticky lg:top-20 lg:order-last">
+            <InvoicePhoto :image-url="scan.image_url" :mime="scan.mime" :name="scan.original_name" />
+        </aside>
+
+        <PageCard class="min-w-0" title="View Sales Revenue" :subtitle="`Invoice ${record.invoice_no}`" :icon="DollarSign">
             <template #actions>
                 <LinkButton :href="route('branches.sales-revenue.edit', [branch.id, record.id])" variant="secondary" size="sm">
                     <SquarePen class="size-4 text-action-edit" aria-hidden="true" />
@@ -86,6 +92,10 @@ const fields = computed(() => [
                     <div>
                         <dt class="font-medium text-slate-600">Created</dt>
                         <dd>{{ record.created_at }}<template v-if="record.created_by"> by {{ record.created_by }}</template></dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-slate-600">Source</dt>
+                        <dd>{{ record.entry_source === 'scan' ? 'AI invoice scan, checked by the user' : 'Typed by hand' }}</dd>
                     </div>
                     <div v-if="record.updated_by">
                         <dt class="font-medium text-slate-600">Last updated</dt>
