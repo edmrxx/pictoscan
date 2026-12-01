@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue';
+
+/*
+|--------------------------------------------------------------------------
+| Design tokens
+|--------------------------------------------------------------------------
+| Reuse these in every phase. Example: bg-sidebar, text-link, border-card,
+| rounded-card, shadow-card, h-input, bg-success-bg text-success.
+*/
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Sidebar */
+    --color-sidebar: #1a2239;
+    --color-sidebar-text: #d7dce8;
+    --color-sidebar-label: #9aa3b8;
+    --color-sidebar-hover: #232c47;
+    --color-sidebar-active: #2a3556;
+
+    /* Brand */
+    --color-primary: #1b2845;
+    --color-primary-hover: #26375f;
+    --color-link: #2563eb;
+
+    /* Surfaces */
+    --color-page: #f8f9fa;
+    --color-card-border: #e9ecef;
+    --color-input-border: #dee2e6;
+    --color-readonly: #e9eaee;
+    --color-required: #dc3545;
+
+    /* Status (text on background) */
+    --color-success: #166534;
+    --color-success-bg: #e7f6ec;
+    --color-warning: #92400e;
+    --color-warning-bg: #fef3c7;
+    --color-info: #1e40af;
+    --color-info-bg: #e8f0fe;
+    --color-danger: #dc3545;
+
+    /* Table actions (later phases) */
+    --color-action-view: #2563eb;
+    --color-action-edit: #16a34a;
+    --color-action-delete: #dc2626;
+    --color-action-warning: #ea580c;
+
+    /* Shape */
+    --radius-card: 10px;
+    --radius-input: 6px;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px -4px rgb(16 24 40 / 0.08);
+    --shadow-elevated: 0 10px 40px -12px rgb(16 24 40 / 0.25);
+}
+
+@utility h-input {
+    height: 42px;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-page text-slate-800;
+    }
+
+    /* Easy-to-see focus ring for keyboard users. */
+    :focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 2px;
+    }
+}
+
+/* Page transition (short fade). */
+.page-enter-active,
+.page-leave-active {
+    transition:
+        opacity 160ms ease,
+        transform 160ms ease;
+}
+.page-enter-from {
+    opacity: 0;
+    transform: translateY(4px);
+}
+.page-leave-to {
+    opacity: 0;
+}
+
+/* Fade for overlays. */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 200ms ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-enter-active,
+    .page-leave-active,
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: none;
+    }
+}
+
+/* SweetAlert2 look that matches the design tokens. */
+.swal2-container {
+    font-family: var(--font-sans);
+}
+.swal2-popup.app-swal {
+    border-radius: 14px;
+    padding: 1.75rem 1.5rem 1.5rem;
+    box-shadow: var(--shadow-elevated);
+}
+.swal2-popup.app-swal .swal2-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+.swal2-popup.app-swal .swal2-html-container {
+    font-size: 0.9rem;
+    color: #475569;
+}
+.swal2-popup.app-swal .swal2-actions {
+    gap: 0.5rem;
+}
+.swal2-popup.app-swal .swal2-styled {
+    border-radius: var(--radius-input);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.6rem 1.1rem;
+    margin: 0;
+}
+.swal2-popup.app-toast {
+    border-radius: 10px;
+    box-shadow: var(--shadow-elevated);
+    padding: 0.75rem 1rem;
+}
+.swal2-popup.app-toast .swal2-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+.swal2-popup.app-toast .swal2-html-container {
+    font-size: 0.8rem;
+    color: #475569;
+}
