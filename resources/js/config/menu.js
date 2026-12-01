@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, LogOut } from 'lucide-vue-next';
+import { Building2, KeyRound, LayoutDashboard, LogOut } from 'lucide-vue-next';
 
 /*
  * The ONE source for the sidebar menu.
@@ -8,12 +8,22 @@ import { KeyRound, LayoutDashboard, LogOut } from 'lucide-vue-next';
  *   route       Named Laravel route (used with route()).
  *   icon        lucide-vue-next component.
  *   permission  Permission name, or null (Phase 1: always null).
+ *   active      Optional. Route patterns that also mark the item as active.
  *   action      Optional. 'logout' runs the log-out flow instead of a link.
  */
 export const menu = [
     {
         section: 'MAIN',
-        items: [{ label: 'Dashboard', route: 'dashboard', icon: LayoutDashboard, permission: null }],
+        items: [
+            { label: 'Dashboard', route: 'dashboard', icon: LayoutDashboard, permission: null },
+            {
+                label: 'Business Accounts',
+                route: 'business-accounts.index',
+                icon: Building2,
+                permission: null,
+                active: ['business-accounts.*', 'branches.*'],
+            },
+        ],
     },
     {
         section: 'SETTINGS',

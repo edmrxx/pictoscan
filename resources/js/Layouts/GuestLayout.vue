@@ -17,7 +17,7 @@ const page = usePage();
 
         <div class="relative w-full max-w-[420px]">
             <Transition name="page" mode="out-in" appear>
-                <div :key="page.url">
+                <div :key="page.component">
                     <slot />
                 </div>
             </Transition>

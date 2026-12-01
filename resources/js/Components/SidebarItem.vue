@@ -9,7 +9,10 @@ const props = defineProps({
 
 const emit = defineEmits(['action']);
 
-const active = computed(() => !props.item.action && route().current(props.item.route));
+// item.active: optional list of route patterns that also mark this item as active.
+const active = computed(
+    () => !props.item.action && (props.item.active ?? [props.item.route]).some((pattern) => route().current(pattern)),
+);
 
 const classes = computed(() => [
     'group relative flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-200',
