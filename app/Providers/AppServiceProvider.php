@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
@@ -21,6 +24,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // AI invoice scan: per user, per minute and per day.
+        RateLimiter::for('invoice-scan', function (Request $request) {
+            $id = (string) $request->user()?->id;
+            $limited = fn (string $message) => fn () => response()->json(['code' => 'rate_limited', 'message' => $message], 429);
+
+            return [
+                Limit::perMinute((int) config('invoice_scan.rate_per_minute'))
+                    ->by('minute:'.$id)
+                    ->response($limited('You scanned many invoices in a short time. Please wait a minute and try again.')),
+                Limit::perDay((int) config('invoice_scan.rate_per_day'))
+                    ->by('day:'.$id)
+                    ->response($limited('You reached the daily scan limit. Please type the form by hand.')),
+            ];
+        });
+
         // Expired session or CSRF token (HTTP 419) on an Inertia request:
         // send the user to the login page with a clear message.
         Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {

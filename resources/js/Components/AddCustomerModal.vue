@@ -1,4 +1,5 @@
 <script setup>
+import { watch } from 'vue';
 import { router, useHttp } from '@inertiajs/vue3';
 import { UserPlus } from 'lucide-vue-next';
 import Modal from './Modal.vue';
@@ -8,8 +9,10 @@ import PrimaryButton from './PrimaryButton.vue';
 import SecondaryButton from './SecondaryButton.vue';
 import { error, sessionExpired, toast, validationErrors } from '@/lib/alert';
 
-defineProps({
+const props = defineProps({
     show: { type: Boolean, default: false },
+    // Optional values to type in first, for example { name, tin } from a scanned invoice.
+    initial: { type: Object, default: null },
 });
 
 const emit = defineEmits(['close', 'created']);
@@ -19,6 +22,17 @@ const http = useHttp({
     tin: '',
     address: '',
 });
+
+watch(
+    () => props.show,
+    (open) => {
+        if (open && props.initial) {
+            http.name = props.initial.name ?? '';
+            http.tin = props.initial.tin ?? '';
+            http.address = props.initial.address ?? '';
+        }
+    },
+);
 
 function close() {
     http.resetAndClearErrors();

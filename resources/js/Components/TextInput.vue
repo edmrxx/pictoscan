@@ -10,6 +10,8 @@ const props = defineProps({
     id: { type: String, default: undefined },
     type: { type: String, default: 'text' },
     invalid: { type: Boolean, default: false },
+    // Light orange border: the value needs the user's check.
+    warn: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
 });
 
@@ -37,7 +39,9 @@ defineExpose({ focus: () => input.value?.focus() });
                 'placeholder:text-slate-400 focus:outline-none focus:ring-4',
                 invalid
                     ? 'border-danger focus:border-danger focus:ring-danger/15'
-                    : 'border-input-border focus:border-link focus:ring-link/15',
+                    : warn
+                      ? 'border-orange-300 bg-orange-50/40 focus:border-orange-400 focus:ring-orange-200/60'
+                      : 'border-input-border focus:border-link focus:ring-link/15',
                 readonly ? 'cursor-default bg-readonly text-slate-600' : '',
                 isPassword ? 'pr-11' : '',
             ]"

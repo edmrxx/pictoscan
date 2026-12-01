@@ -16,7 +16,7 @@ defineProps({
         :disabled="disabled || loading"
         :aria-busy="loading ? 'true' : undefined"
         :class="[
-            'inline-flex h-input items-center justify-center gap-2 rounded-input bg-primary px-5 text-sm font-semibold text-white shadow-sm transition',
+            'inline-flex h-11 items-center sm:h-input justify-center gap-2 rounded-input bg-primary px-5 text-sm font-semibold text-white shadow-sm transition',
             'hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70',
             block ? 'w-full' : '',
         ]"

@@ -6,7 +6,9 @@ use App\Http\Requests\StoreSalesRevenueRequest;
 use App\Http\Requests\UpdateSalesRevenueRequest;
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\InvoiceScan;
 use App\Models\SalesRevenue;
+use App\Services\InvoiceScan\InvoiceExtractionService;
 use App\Services\VatCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,6 +111,11 @@ class SalesRevenueController extends Controller
         return Inertia::render('SalesRevenue/Form', [
             ...$this->formProps($branch),
             'record' => null,
+            'scan' => null,
+            'scanFeature' => [
+                'enabled' => InvoiceExtractionService::available(),
+                'max_upload_mb' => (int) round(config('invoice_scan.max_upload_kb') / 1024),
+            ],
             'defaults' => [
                 'customer_id' => $defaultCustomer?->id,
                 'entry_date' => Carbon::now(config('app.timezone'))->toDateString(),
@@ -125,10 +132,17 @@ class SalesRevenueController extends Controller
 
     public function store(StoreSalesRevenueRequest $request, Branch $branch): RedirectResponse
     {
+        $data = $request->validated();
+        $scanId = $data['invoice_scan_id'] ?? null;
+
         $record = new SalesRevenue;
-        $this->fillRecord($record, $request->validated());
+        $this->fillRecord($record, $data);
         $record->branch()->associate($branch);
-        $record->created_by = $request->user()->id;
+        $record->forceFill([
+            'invoice_scan_id' => $scanId,
+            'entry_source' => $scanId ? 'scan' : 'manual',
+            'created_by' => $request->user()->id,
+        ]);
         $record->save();
 
         return redirect()
@@ -138,10 +152,11 @@ class SalesRevenueController extends Controller
 
     public function show(Branch $branch, SalesRevenue $salesRevenue): Response
     {
-        $salesRevenue->load(['customer', 'creator:id,name', 'updater:id,name']);
+        $salesRevenue->load(['customer', 'creator:id,name', 'updater:id,name', 'scan']);
 
         return Inertia::render('SalesRevenue/Show', [
             'branch' => $branch->load('businessAccount')->toContext(),
+            'scan' => $this->scanProps($salesRevenue->scan),
             'record' => [
                 ...$this->present($salesRevenue),
                 'customer' => $salesRevenue->customer?->toOption(),
@@ -158,6 +173,8 @@ class SalesRevenueController extends Controller
         return Inertia::render('SalesRevenue/Form', [
             ...$this->formProps($branch),
             'record' => ['id' => $salesRevenue->id],
+            'scan' => $this->scanProps($salesRevenue->scan),
+            'scanFeature' => ['enabled' => false, 'max_upload_mb' => 0],
             'defaults' => $this->present($salesRevenue),
         ]);
     }
@@ -193,6 +210,8 @@ class SalesRevenueController extends Controller
         $rate = (int) $data['vat_rate'];
         $computed = $this->vat->calculate($data['gross_amount'], $data['discount'], $rate);
 
+        unset($data['invoice_scan_id']);
+
         $record->fill([...$data, 'vat_rate' => $rate]);
         $record->forceFill([
             'amount_after_discount' => $computed['amount_after_discount'],
@@ -223,6 +242,25 @@ class SalesRevenueController extends Controller
             'amount_after_discount' => $record->amount_after_discount,
             'total_vat' => $record->total_vat,
             'net_of_vat' => $record->net_of_vat,
+            'entry_source' => $record->entry_source,
+        ];
+    }
+
+    /**
+     * The invoice photo panel (View and Edit pages).
+     *
+     * @return array{image_url: string, mime: string, original_name: string}|null
+     */
+    private function scanProps(?InvoiceScan $scan): ?array
+    {
+        if (! $scan) {
+            return null;
+        }
+
+        return [
+            'image_url' => route('invoice-scans.image', $scan),
+            'mime' => $scan->mime,
+            'original_name' => $scan->original_name,
         ];
     }
 
