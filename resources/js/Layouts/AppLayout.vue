@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
             <!-- Content -->
             <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 <Transition name="page" mode="out-in" appear>
-                    <div :key="page.url">
+                    <div :key="page.component">
                         <slot />
                     </div>
                 </Transition>
