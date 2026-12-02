@@ -36,17 +36,37 @@ class DemoDataSeeder extends Seeder
 
         $this->attachLogo($account, 'jollibee.jpg');
 
-        // More demo accounts (no branches yet). Client name = business name for now.
-        foreach ([
-            "McDonald's" => 'mcdonalds.png',
-            "Dunkin' Donuts" => 'dunkin.png',
-            'KFC' => 'kfc.png',
-        ] as $name => $logo) {
+        // More demo accounts with dummy branches (no sales revenue rows).
+        // Client name = business name for now.
+        $brands = [
+            "McDonald's" => ['mcdonalds.png', [
+                'Real Street, Ormoc City',
+                'Brgy. Linao, Ormoc City',
+                'Brgy. Cogon, Ormoc City',
+                'Justice Romualdez Street, Tacloban City',
+                'Brgy. Marasbaras, Tacloban City',
+            ]],
+            "Dunkin' Donuts" => ['dunkin.png', [
+                'Real Street, Ormoc City',
+                'Aviles Street, Ormoc City',
+                'Brgy. Cogon, Ormoc City',
+            ]],
+            'KFC' => ['kfc.png', [
+                'Bonifacio Street, Ormoc City',
+                'Brgy. Valencia, Ormoc City',
+            ]],
+        ];
+
+        foreach ($brands as $name => [$logo, $addresses]) {
             $brand = BusinessAccount::firstOrCreate(
                 ['client_name' => $name],
                 ['business_name' => $name, 'is_active' => true],
             );
             $this->attachLogo($brand, $logo);
+
+            foreach ($addresses as $address) {
+                $brand->branches()->firstOrCreate(['address' => $address], ['is_active' => true]);
+            }
         }
 
         $branch = $account->branches()->firstOrCreate(
