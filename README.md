@@ -5,6 +5,7 @@ Demo base for the "Add Sales Revenue" invoice scan.
 - Phase 1: sign-in, forced password change, and the app layout.
 - Phase 2: Sales Revenue module (VAT only).
 - Phase 3: AI invoice scan for the Add Sales Revenue form (Claude API).
+- Phase 4: Docker image and settings to deploy on Coolify.
 
 Stack: Laravel 12, Inertia.js (Vue 3), Tailwind CSS 4, Vite, MySQL.
 
@@ -214,7 +215,8 @@ a `Reason:` line (the API error type and message, or the stop reason). Only
 this local command shows it; the app and the log never do.
 
 `invoice-scan:prune` is scheduled daily in `routes/console.php`. On the
-server, run the Laravel scheduler (cron: `* * * * * php artisan schedule:run`).
+server, run the Laravel scheduler (cron: `* * * * * php artisan schedule:run`;
+on Coolify, see "Deploy on Coolify").
 On your Mac you can run `php artisan schedule:work`.
 
 ### Privacy
@@ -235,15 +237,24 @@ On your Mac you can run `php artisan schedule:work`.
 
 ### Server notes
 
-- PHP `max_execution_time` should be at least **150 seconds** on the
-  production server. A normal scan takes 5 to 20 seconds, but the API
-  timeout is 60 seconds and there is one retry, so the worst case is about
-  121 seconds. A reverse proxy in front of PHP (nginx, Traefik) needs a read
-  timeout that is just as long; many use 60 seconds by default.
-- `upload_max_filesize` at least `12M` and `post_max_size` at least `16M`
-  (the upload limit is 10 MB).
-- `memory_limit` at least `256M` (large photos are decoded in memory).
-- Phone camera upload needs HTTPS (or the same local network).
+A normal scan takes 5 to 20 seconds. The worst case is longer: the API
+timeout is 60 seconds and there is one retry (2 tries + 1 second wait), plus
+about 15 seconds to prepare the image. That is about **136 seconds**.
+
+The Docker image (see "Deploy on Coolify") already sets these limits:
+
+| Limit | Value |
+| --- | --- |
+| PHP `max_execution_time` (php-fpm) | 170 s |
+| php-fpm `request_terminate_timeout` | 170 s |
+| nginx `fastcgi_read_timeout` | 180 s |
+| PHP `upload_max_filesize` / `post_max_size` | 12M (the upload limit is 10 MB) |
+| nginx `client_max_body_size` | 12M |
+| PHP `memory_limit` | 256M (large photos are decoded in memory) |
+
+On another server, use at least the same values. A reverse proxy in front
+of PHP needs a read timeout that is just as long. Phone camera upload needs
+HTTPS (or the same local network).
 
 ### Routes (Phase 3)
 
@@ -261,3 +272,125 @@ Scan errors use `{code, message}`: `invalid_file` (422), `not_invoice` (422),
 
 All scan tests use a fake Claude API (`Http::fake()` and
 `Http::preventStrayRequests()`). They never call the real API.
+
+## Deploy on Coolify (Phase 4)
+
+The repo has a `Dockerfile`. Coolify builds the image on the server. One
+container runs nginx and php-fpm. MySQL is a separate Coolify resource.
+There is no queue worker. The scan runs while the user waits.
+
+### Coolify settings
+
+| Setting | Value |
+| --- | --- |
+| Build pack | Dockerfile |
+| Base directory | `/` |
+| Dockerfile location | `/Dockerfile` |
+| Ports Exposes | `8080` |
+| Health check path | `/up` (port 8080, no sign-in, no database) |
+| Volume mount (container path) | `/var/www/html/storage/app` |
+| Scheduled task | `php artisan schedule:run`, frequency `* * * * *` (every minute) |
+
+- **Volume:** use a Coolify *Volume Mount* (a Docker volume), not a
+  *Directory Mount*. The invoice photos and the business logos are in
+  `storage/app/private` (`invoice-scans/` and `business-logos/`). Without
+  the volume, the photos are lost on each new deploy.
+- The app runs as the user `www-data` (uid 33). A new Docker volume gets
+  this owner. A directory mount from the server does not, and the container
+  then stops with a clear "not writable" message in the logs.
+- Do not open port 8080 to the internet. Only Coolify's proxy (Traefik) may
+  reach it. The app trusts the proxy headers (HTTPS, client IP).
+- Do not set the base image `AUTORUN_*` values. The app has its own start-up
+  script (`docker/entrypoint.d/60-pictoscan.sh`).
+
+### Environment variables
+
+Type these in the Coolify "Environment Variables" screen. The full list
+(names only) is at the bottom of `.env.example`. **Never put a real value
+in git or in a chat.**
+
+| Name | Value / meaning |
+| --- | --- |
+| `APP_NAME` | `Inventory` |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | **Secret.** Make it on your Mac with `php artisan key:generate --show`, then type it in Coolify. Do not change it later (sessions and encrypted values use it). |
+| `APP_URL` | The HTTPS link, for example `https://scan.example.com` |
+| `APP_TIMEZONE` | `Asia/Manila` |
+| `LOG_CHANNEL` | `stderr` (Coolify shows the logs) |
+| `LOG_LEVEL` | `info` |
+| `DB_CONNECTION` | `mysql` |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` | From the Coolify MySQL resource (internal host name) |
+| `DB_PASSWORD` | **Secret.** From the Coolify MySQL resource |
+| `SESSION_DRIVER` | `database` |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `CACHE_STORE` | `database` |
+| `QUEUE_CONNECTION` | `sync` |
+| `FILESYSTEM_DISK` | `local` |
+| `SEED_ADMIN_USERNAME` | `admin` |
+| `SEED_ADMIN_PASSWORD` | **Secret.** At least 12 characters, not a common password. Used only by `db:seed`. |
+| `INVOICE_SCAN_ENABLED` | `true` |
+| `ANTHROPIC_API_KEY` | **Secret.** From the Claude Console. Set a low spending limit. |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` |
+| `INVOICE_SCAN_DISK` | `local` (private disk) |
+| `AUTO_MIGRATE` | `false` (or `true` to run `migrate --force` on each start) |
+| `VITE_APP_NAME` | `Inventory`. Mark it as a **build variable**. It is used by `npm run build`. |
+
+### First deploy
+
+1. Create the MySQL resource in Coolify. Copy its values to the `DB_*`
+   variables.
+2. Create the app from the GitHub repo with the settings above. Add the
+   volume and the environment variables. Deploy.
+3. Open the Coolify terminal of the app container and run:
+
+   ```bash
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan db:seed --class=DemoDataSeeder --force   # demo data only
+   ```
+
+4. Open the HTTPS link. Sign in as `admin` with `SEED_ADMIN_PASSWORD`.
+   The app asks you to change the password. Change it.
+5. Add the scheduled task (`php artisan schedule:run`, every minute).
+
+In production, `db:seed` stops if `SEED_ADMIN_PASSWORD` is empty, shorter
+than 12 characters, or a well-known weak password. It never changes the
+password of an admin user that already exists.
+
+### Later deploys
+
+Push to GitHub and deploy again. The container makes the Laravel caches
+(config, route, view, event) at each start. When the update has a new
+migration, run `php artisan migrate --force` in the Coolify terminal, or set
+`AUTO_MIGRATE=true`. The container never runs `db:seed` by itself.
+
+### Privacy, backup and camera
+
+- **Privacy:** each invoice photo is sent to Anthropic's AI service (the
+  Claude API) to read it. Get the client's OK before real invoices are used.
+- **Backup:** use Coolify's scheduled backup for the MySQL resource. The photo
+  volume is **not** backed up by default.
+- **Phone camera:** the "Take photo" button works on the HTTPS link.
+- Search engines: `robots.txt` blocks all robots, and every response has
+  `X-Robots-Tag: noindex, nofollow` in production.
+
+### Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| 502 / "Bad Gateway" / "no available server" | "Ports Exposes" must be `8080`. Wait until the container is healthy. Read the container logs (start-up script errors show there). |
+| The container stops with "not writable" | The volume is a directory mount, or has the wrong owner. Use a Coolify volume on `/var/www/html/storage/app`. |
+| Scan timeout | The limits are in "Server notes" above (170 s PHP, 180 s nginx). A proxy or CDN in front of Coolify (for example Cloudflare) can have a shorter timeout. |
+| Photos or logos are lost after a deploy | The volume is not mounted on `/var/www/html/storage/app`. |
+| The scan says "Scan is not available" and the log shows `"status":404` | The model name is wrong. Change `ANTHROPIC_MODEL` (for example `claude-haiku-5-5`) and restart. |
+| "419 Page Expired" or you cannot sign in | `APP_URL` must be the HTTPS link and `SESSION_SECURE_COOKIE=true`. Run `migrate --force` (the sessions table). |
+| The page title shows "App" | Set `VITE_APP_NAME` as a build variable and deploy again. |
+| A changed env value has no effect | Restart or redeploy. The config cache is made at container start. |
+
+### Check the image on your Mac (optional)
+
+```bash
+docker build -t pictoscan .
+```
+

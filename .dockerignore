@@ -1,0 +1,57 @@
+# Secrets: never in the image. Coolify gives the env values at run time.
+.env
+.env.*
+auth.json
+*.key
+*.pem
+
+# Version control and editors
+.git
+.gitattributes
+.github
+.idea
+.vscode
+.fleet
+.nova
+.zed
+.phpactor.json
+.editorconfig
+.DS_Store
+Thumbs.db
+
+# Built or installed in the Docker build
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+
+# Local caches (may list dev-only packages such as Pail and Sail)
+bootstrap/cache/*.php
+
+# Runtime data: invoice photos, logos, logs, sessions, caches
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+storage/logs/*
+storage/pail
+storage/inertia-devtools
+storage/*.key
+database/*.sqlite
+database/*.sqlite-journal
+
+# Tests and tools
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+*.log
+
+# Docs
+*.md
+
+# Docker files themselves (docker/ is needed by COPY, keep it)
+Dockerfile
+.dockerignore
