@@ -16,6 +16,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust the reverse proxy (Coolify / Traefik), so Laravel sees HTTPS,
+        // the real client IP and the real host. The proxy address is not
+        // fixed in Coolify, so all addresses are trusted. This is safe ONLY
+        // because the container port is not open to the internet: only
+        // Traefik can reach it.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+                | Request::HEADER_X_FORWARDED_PREFIX
+                | Request::HEADER_X_FORWARDED_AWS_ELB,
+        );
+
         $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [
