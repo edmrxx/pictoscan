@@ -35,7 +35,7 @@ class AuthenticatedSessionController extends Controller
             'last_login_ip' => $request->ip(),
         ])->save();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended(route('business-accounts.index', absolute: false));
     }
 
     /**

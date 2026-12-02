@@ -35,7 +35,7 @@ defineExpose({ focus: () => input.value?.focus() });
             :aria-invalid="invalid ? 'true' : undefined"
             :aria-describedby="invalid && id ? `${id}-error` : undefined"
             :class="[
-                'h-input w-full rounded-input border bg-white px-3 text-sm text-slate-900 shadow-xs transition',
+                'h-input w-full rounded-input border bg-white px-3 text-base sm:text-sm text-slate-900 shadow-xs transition',
                 'placeholder:text-slate-400 focus:outline-none focus:ring-4',
                 invalid
                     ? 'border-danger focus:border-danger focus:ring-danger/15'

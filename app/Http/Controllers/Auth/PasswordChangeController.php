@@ -35,6 +35,6 @@ class PasswordChangeController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Your password was changed.');
+        return redirect()->route('business-accounts.index')->with('success', 'Your password was changed.');
     }
 }

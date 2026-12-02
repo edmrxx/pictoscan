@@ -51,7 +51,7 @@ class PasswordChangeTest extends TestCase
         $this->post(route('login.store'), [
             'username' => $user->username,
             'password' => $this->password,
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('business-accounts.index', absolute: false));
 
         $this->get(route('dashboard'))->assertRedirect(route('password.change'));
     }
@@ -149,7 +149,7 @@ class PasswordChangeTest extends TestCase
             ]);
 
         $response->assertSessionHasNoErrors();
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('business-accounts.index'));
         $response->assertSessionHas('success', 'Your password was changed.');
 
         $user->refresh();

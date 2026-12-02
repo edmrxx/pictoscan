@@ -28,19 +28,19 @@ function submit() {
 <template>
     <Head title="Sign in" />
 
-    <div class="mb-7 flex flex-col items-center text-center">
+    <div class="mb-6 flex flex-col items-center text-center sm:mb-7">
         <span
-            class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-white shadow-lg shadow-primary/25"
+            class="mb-5 flex size-16 items-center justify-center rounded-2xl bg-primary text-2xl font-bold sm:mb-4 sm:size-12 sm:text-lg text-white shadow-lg shadow-primary/25"
             aria-hidden="true"
         >
             {{ initial }}
         </span>
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ appName }}</h1>
-        <p class="mt-1 text-sm text-slate-500">Sign in to continue to your workspace.</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{{ appName }}</h1>
+        <p class="mt-1.5 text-base text-slate-500 sm:mt-1 sm:text-sm">Sign in to continue to your workspace.</p>
     </div>
 
-    <div class="rounded-2xl border border-card-border bg-white/95 p-6 shadow-elevated backdrop-blur sm:p-8">
-        <form class="space-y-5" novalidate @submit.prevent="submit">
+    <div class="rounded-3xl border border-card-border bg-white/95 p-6 shadow-elevated backdrop-blur sm:rounded-2xl sm:p-8">
+        <form class="space-y-6 sm:space-y-5 max-sm:[&_label]:text-base" novalidate @submit.prevent="submit">
             <FormField label="Username" for="username" required :error="form.errors.username">
                 <TextInput
                     id="username"
@@ -50,6 +50,7 @@ function submit() {
                     autocapitalize="none"
                     spellcheck="false"
                     placeholder="Enter your username"
+                    class="max-sm:h-13!"
                     autofocus
                     :invalid="!!form.errors.username"
                 />
@@ -62,6 +63,7 @@ function submit() {
                     type="password"
                     autocomplete="current-password"
                     placeholder="Enter your password"
+                    class="max-sm:h-13!"
                     :invalid="!!form.errors.password"
                 />
             </FormField>
@@ -70,22 +72,22 @@ function submit() {
                 <input
                     v-model="form.remember"
                     type="checkbox"
-                    class="size-4 rounded border-input-border text-primary accent-primary"
+                    class="size-5 rounded border-input-border text-primary accent-primary sm:size-4"
                 />
                 Remember me
             </label>
 
-            <PrimaryButton block :loading="form.processing" loading-text="Signing in...">
+            <PrimaryButton block class="max-sm:h-13! max-sm:text-base!" :loading="form.processing" loading-text="Signing in...">
                 <span class="inline-flex items-center gap-2">
-                    <LogIn class="size-4" aria-hidden="true" />
+                    <LogIn class="size-5 sm:size-4" aria-hidden="true" />
                     Sign in
                 </span>
             </PrimaryButton>
         </form>
     </div>
 
-    <p class="mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-        <ShieldCheck class="size-3.5" aria-hidden="true" />
+    <p class="mt-6 flex items-center justify-center gap-1.5 text-center text-sm text-slate-400 sm:text-xs">
+        <ShieldCheck class="size-4 sm:size-3.5" aria-hidden="true" />
         Secure sign-in. Your session is protected.
     </p>
 </template>
