@@ -105,6 +105,13 @@ class CustomerAndDemoDataTest extends SalesRevenueTestCase
             Storage::disk(BusinessAccount::LOGO_DISK)->assertExists($a->logo_path);
         });
 
+        // Dummy branches: McDonald's 5, Dunkin' Donuts 3, KFC 2, Jollibee 1.
+        $branchCounts = BusinessAccount::withCount('branches')
+            ->whereIn('business_name', ["McDonald's", "Dunkin' Donuts", 'KFC', 'Jollibee Foods, Corporation'])
+            ->pluck('branches_count', 'business_name')
+            ->all();
+        $this->assertEquals(["McDonald's" => 5, "Dunkin' Donuts" => 3, 'KFC' => 2, 'Jollibee Foods, Corporation' => 1], $branchCounts);
+
         // Soft delete one row, then run again: still no new rows.
         SalesRevenue::first()->delete();
         $this->seed(DemoDataSeeder::class);
