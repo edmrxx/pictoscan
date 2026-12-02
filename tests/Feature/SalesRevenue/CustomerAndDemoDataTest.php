@@ -9,11 +9,20 @@ use App\Models\SalesRevenue;
 use App\Models\User;
 use App\Services\VatCalculator;
 use Database\Seeders\DemoDataSeeder;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use LogicException;
 
 class CustomerAndDemoDataTest extends SalesRevenueTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The demo seeder copies logo files. Keep them out of the real storage.
+        Storage::fake(BusinessAccount::LOGO_DISK);
+    }
+
     public function test_add_customer_returns_the_new_customer(): void
     {
         $response = $this->actingAs($this->user)->postJson(route('customers.store'), [
@@ -87,6 +96,14 @@ class CustomerAndDemoDataTest extends SalesRevenueTestCase
 
         $this->assertSame(8, SalesRevenue::count());
         $this->assertSame(1, Customer::where('is_system', true)->count());
+
+        // Four demo accounts, each with a logo file.
+        $demo = BusinessAccount::whereIn('business_name', ["Dunkin' Donuts", 'Jollibee Foods, Corporation', 'KFC', "McDonald's"])->get();
+        $this->assertCount(4, $demo);
+        $demo->each(function (BusinessAccount $a) {
+            $this->assertNotNull($a->logo_path);
+            Storage::disk(BusinessAccount::LOGO_DISK)->assertExists($a->logo_path);
+        });
 
         // Soft delete one row, then run again: still no new rows.
         SalesRevenue::first()->delete();

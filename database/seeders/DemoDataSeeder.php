@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\VatCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -32,6 +33,21 @@ class DemoDataSeeder extends Seeder
             ['client_name' => 'Jollibee Foods Corporation'],
             ['business_name' => 'Jollibee Foods, Corporation', 'is_active' => true],
         );
+
+        $this->attachLogo($account, 'jollibee.jpg');
+
+        // More demo accounts (no branches yet). Client name = business name for now.
+        foreach ([
+            "McDonald's" => 'mcdonalds.png',
+            "Dunkin' Donuts" => 'dunkin.png',
+            'KFC' => 'kfc.png',
+        ] as $name => $logo) {
+            $brand = BusinessAccount::firstOrCreate(
+                ['client_name' => $name],
+                ['business_name' => $name, 'is_active' => true],
+            );
+            $this->attachLogo($brand, $logo);
+        }
 
         $branch = $account->branches()->firstOrCreate(
             ['address' => 'Cor. Lopez Jaena Street and J. Navarro Street, Ormoc City'],
@@ -87,6 +103,23 @@ class DemoDataSeeder extends Seeder
         }
 
         $this->command?->info('Demo data is ready.');
+    }
+
+    /**
+     * Copy a logo from database/seeders/logos to the logo disk and link it.
+     * An account that already has a logo keeps it.
+     */
+    private function attachLogo(BusinessAccount $account, string $file): void
+    {
+        $source = database_path('seeders/logos/'.$file);
+
+        if ($account->logo_path || ! is_file($source)) {
+            return;
+        }
+
+        $path = 'business-logos/'.$file;
+        Storage::disk(BusinessAccount::LOGO_DISK)->put($path, file_get_contents($source));
+        $account->update(['logo_path' => $path]);
     }
 
     private function customer(string $name, string $tin, string $address, bool $system = false): Customer

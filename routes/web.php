@@ -16,7 +16,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
-    Route::get('/', fn () => to_route('dashboard'))->name('home');
+    // Home is the Business Accounts page.
+    Route::get('/', fn () => to_route('business-accounts.index'))->name('home');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('change-password', [PasswordChangeController::class, 'edit'])->name('password.change');
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Business Accounts > Branches (read-only)
     Route::get('business-accounts', [BusinessAccountController::class, 'index'])
         ->name('business-accounts.index');
+    Route::get('business-accounts/{businessAccount}/logo', [BusinessAccountController::class, 'logo'])
+        ->name('business-accounts.logo');
     Route::get('business-accounts/{businessAccount}/branches', [BranchController::class, 'index'])
         ->name('business-accounts.branches.index');
 

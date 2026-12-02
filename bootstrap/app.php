@@ -38,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('login');
         });
 
-        $middleware->redirectUsersTo(fn () => route('dashboard'));
+        $middleware->redirectUsersTo(fn () => route('business-accounts.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The 419 (expired session / CSRF) handler is registered with

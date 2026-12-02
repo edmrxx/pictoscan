@@ -26,7 +26,7 @@ defineProps({
             :aria-invalid="invalid ? 'true' : undefined"
             :aria-describedby="invalid && id ? `${id}-error` : undefined"
             :class="[
-                'h-input w-full appearance-none rounded-input border bg-white pr-10 pl-3 text-sm text-slate-900 shadow-xs transition',
+                'h-input w-full appearance-none rounded-input border bg-white pr-10 pl-3 text-base sm:text-sm text-slate-900 shadow-xs transition',
                 'focus:ring-4 focus:outline-none',
                 invalid
                     ? 'border-danger focus:border-danger focus:ring-danger/15'

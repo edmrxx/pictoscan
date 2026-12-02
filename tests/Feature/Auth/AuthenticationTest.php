@@ -55,7 +55,7 @@ class AuthenticationTest extends TestCase
             'password' => $this->password,
         ]);
 
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('business-accounts.index', absolute: false));
         $this->assertAuthenticatedAs($user);
 
         $user->refresh();
@@ -176,7 +176,7 @@ class AuthenticationTest extends TestCase
     {
         $this->actingAs($this->makeUser())
             ->get(route('login'))
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('business-accounts.index'));
     }
 
     public function test_user_can_log_out(): void

@@ -51,7 +51,7 @@ function submit() {
         <PageCard title="Change Password" subtitle="Keep your account safe with a strong password." :icon="KeyRound">
             <template v-if="!props.forced" #actions>
                 <Link
-                    :href="route('dashboard')"
+                    :href="route('home')"
                     class="inline-flex h-9 items-center gap-1.5 rounded-input border border-input-border bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                 >
                     <ArrowLeft class="size-4" aria-hidden="true" />
