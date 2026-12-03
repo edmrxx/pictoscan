@@ -28,8 +28,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Business Accounts > Branches (read-only)
     Route::get('business-accounts', [BusinessAccountController::class, 'index'])
         ->name('business-accounts.index');
-    Route::get('business-accounts/{businessAccount}/logo', [BusinessAccountController::class, 'logo'])
-        ->name('business-accounts.logo');
     Route::get('business-accounts/{businessAccount}/branches', [BranchController::class, 'index'])
         ->name('business-accounts.branches.index');
 

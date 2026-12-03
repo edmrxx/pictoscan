@@ -25,17 +25,32 @@ class BusinessAccount extends Model
         ];
     }
 
-    /** Disk that keeps the logo files. Private: the app serves them after sign-in. */
-    public const LOGO_DISK = 'local';
+    /**
+     * Folder of the logo files, inside public/. The files are in git, so a
+     * new deploy brings the new logos. logo_path keeps only the file name.
+     */
+    public const LOGO_DIR = 'images/logos';
 
-    /** URL of the logo, or null. The "v" value makes the browser load a changed logo again. */
+    /**
+     * URL of the logo, or null when there is no logo file.
+     * The "v" value changes when the file changes, so the browser loads a
+     * changed logo again (the server tells browsers to keep images 1 year).
+     */
     public function logoUrl(): ?string
     {
         if (! $this->logo_path) {
             return null;
         }
 
-        return route('business-accounts.logo', [$this, 'v' => $this->updated_at?->timestamp]);
+        // Only a file name. Never a path from the database.
+        $file = basename($this->logo_path);
+        $path = public_path(self::LOGO_DIR.'/'.$file);
+
+        if (! is_file($path)) {
+            return null;
+        }
+
+        return asset(self::LOGO_DIR.'/'.rawurlencode($file)).'?v='.substr((string) hash_file('xxh3', $path), 0, 10);
     }
 
     /** @return HasMany<Branch, $this> */

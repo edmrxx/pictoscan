@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Services\VatCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -126,20 +125,16 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * Copy a logo from database/seeders/logos to the logo disk and link it.
+     * Link a logo file from public/images/logos (file name only).
      * An account that already has a logo keeps it.
      */
     private function attachLogo(BusinessAccount $account, string $file): void
     {
-        $source = database_path('seeders/logos/'.$file);
-
-        if ($account->logo_path || ! is_file($source)) {
+        if ($account->logo_path || ! is_file(public_path(BusinessAccount::LOGO_DIR.'/'.$file))) {
             return;
         }
 
-        $path = 'business-logos/'.$file;
-        Storage::disk(BusinessAccount::LOGO_DISK)->put($path, file_get_contents($source));
-        $account->update(['logo_path' => $path]);
+        $account->update(['logo_path' => $file]);
     }
 
     private function customer(string $name, string $tin, string $address, bool $system = false): Customer
