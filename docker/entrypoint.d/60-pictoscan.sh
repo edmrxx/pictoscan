@@ -23,7 +23,6 @@ cd "$app_dir" || exit 1
 for dir in \
     storage/app/private \
     storage/app/private/invoice-scans \
-    storage/app/private/business-logos \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \

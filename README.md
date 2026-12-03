@@ -273,6 +273,20 @@ Scan errors use `{code, message}`: `invalid_file` (422), `not_invoice` (422),
 All scan tests use a fake Claude API (`Http::fake()` and
 `Http::preventStrayRequests()`). They never call the real API.
 
+## Business account logos
+
+The logos are static files in `public/images/logos/` (in git). The column
+`business_accounts.logo_path` keeps only the file name, for example
+`kfc.png`. `DemoDataSeeder` links the demo logos.
+
+To change a logo: replace the file in `public/images/logos/` (same name),
+then commit, push and deploy. The logo URL has a `?v=` value made from the
+file content, so browsers load the new logo at once. If a file is missing,
+the card shows the first letter of the business name.
+
+Note: these files are public (anybody with the link can open them). Do not
+put private images in this folder.
+
 ## Deploy on Coolify (Phase 4)
 
 The repo has a `Dockerfile`. Coolify builds the image on the server. One
@@ -292,8 +306,8 @@ There is no queue worker. The scan runs while the user waits.
 | Scheduled task | `php artisan schedule:run`, frequency `* * * * *` (every minute) |
 
 - **Volume:** use a Coolify *Volume Mount* (a Docker volume), not a
-  *Directory Mount*. The invoice photos and the business logos are in
-  `storage/app/private` (`invoice-scans/` and `business-logos/`). Without
+  *Directory Mount*. The invoice photos are in
+  `storage/app/private/invoice-scans/`. Without
   the volume, the photos are lost on each new deploy.
 - The app runs as the user `www-data` (uid 33). A new Docker volume gets
   this owner. A directory mount from the server does not, and the container
@@ -382,7 +396,7 @@ migration, run `php artisan migrate --force` in the Coolify terminal, or set
 | 502 / "Bad Gateway" / "no available server" | "Ports Exposes" must be `8080`. Wait until the container is healthy. Read the container logs (start-up script errors show there). |
 | The container stops with "not writable" | The volume is a directory mount, or has the wrong owner. Use a Coolify volume on `/var/www/html/storage/app`. |
 | Scan timeout | The limits are in "Server notes" above (170 s PHP, 180 s nginx). A proxy or CDN in front of Coolify (for example Cloudflare) can have a shorter timeout. |
-| Photos or logos are lost after a deploy | The volume is not mounted on `/var/www/html/storage/app`. |
+| Invoice photos are lost after a deploy | The volume is not mounted on `/var/www/html/storage/app`. |
 | The scan says "Scan is not available" and the log shows `"status":404` | The model name is wrong. Change `ANTHROPIC_MODEL` (for example `claude-haiku-5-5`) and restart. |
 | "419 Page Expired" or you cannot sign in | `APP_URL` must be the HTTPS link and `SESSION_SECURE_COOKIE=true`. Run `migrate --force` (the sessions table). |
 | The page title shows "App" | Set `VITE_APP_NAME` as a build variable and deploy again. |
